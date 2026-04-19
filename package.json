@@ -1,0 +1,15 @@
+{
+  "name": "syndicat-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:backend": "cd server && npm run dev",
+    "dev:frontend": "cd client && npm run dev",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "setup:db": "cd server && node db/setup.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
