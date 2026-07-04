@@ -1,117 +1,72 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
-import { useAuth } from './context/AuthContext';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import { Loading } from './components/Shared';
-
-// Pages
+import { useAuth } from './context/AuthContext';
+import ArchitectureSysteme from './pages/ArchitectureSysteme';
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Syndicats from './pages/Syndicats';
-import Utilisateurs from './pages/Utilisateurs';
-import Lots from './pages/Lots';
-import Exercices from './pages/Exercices';
-import Cotisations from './pages/Cotisations';
-import Appels from './pages/Appels';
-import Paiements from './pages/Paiements';
-import Banques from './pages/Banques';
-import Caisses from './pages/Caisses';
-import Mouvements from './pages/Mouvements';
-import Fournisseurs from './pages/Fournisseurs';
-import Depenses from './pages/Depenses';
-import Achats from './pages/Achats';
+import {
+  Appels,
+  CoproprietairesList,
+  Dashboard,
+  Depenses,
+  Documents,
+  Finance,
+  Invitations,
+  Paiements,
+  Parametres,
+  Residences,
+  SuperAdminConsole,
+} from './pages/SyndicProUI';
 
 function PrivateRoute({ children, roles }) {
-    const { user, loading } = useAuth();
-    if (loading) return <Loading />;
-    if (!user) return <Navigate to="/login" replace />;
-    if (roles && !roles.includes(user.role)) return <Navigate to="/dashboard" replace />;
-    return children;
+  const { user, loading } = useAuth();
+  if (loading) return <Loading />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/dashboard" replace />;
+  return children;
 }
 
 export default function App() {
-    const { user } = useAuth();
+  const { user } = useAuth();
 
-    return (
-        <Routes>
-            <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
+  return (
+    <Routes>
+      <Route path="/architecture-systeme" element={<ArchitectureSysteme />} />
+      <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
+      <Route path="/signup" element={user ? <Navigate to="/dashboard" replace /> : <Login mode="signup" />} />
+      <Route path="/forgot-password" element={user ? <Navigate to="/dashboard" replace /> : <Login mode="forgot" />} />
+      <Route path="/invitation/:token" element={user ? <Navigate to="/dashboard" replace /> : <Login mode="invitation" />} />
 
-            <Route path="/" element={
-                <PrivateRoute>
-                    <Layout />
-                </PrivateRoute>
-            }>
-                <Route index element={<Navigate to="/dashboard" replace />} />
-                <Route path="dashboard" element={<Dashboard />} />
+      <Route
+        path="/"
+        element={
+          <PrivateRoute>
+            <Layout />
+          </PrivateRoute>
+        }
+      >
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="residences" element={<Residences />} />
+        <Route path="coproprietaires" element={<CoproprietairesList />} />
+        <Route path="appels" element={<Appels />} />
+        <Route path="paiements" element={<Paiements />} />
+        <Route path="finance" element={<Finance />} />
+        <Route path="depenses" element={<Depenses />} />
+        <Route path="documents" element={<Documents />} />
+        <Route path="invitations" element={<Invitations />} />
+        <Route path="parametres" element={<Parametres />} />
+        <Route
+          path="admin"
+          element={
+            <PrivateRoute roles={['SUPER_ADMIN']}>
+              <SuperAdminConsole />
+            </PrivateRoute>
+          }
+        />
+      </Route>
 
-                {/* Admin only */}
-                <Route path="syndicats" element={
-                    <PrivateRoute roles={['ADMIN']}>
-                        <Syndicats />
-                    </PrivateRoute>
-                } />
-
-                {/* Admin & Syndic only */}
-                <Route path="utilisateurs" element={
-                    <PrivateRoute roles={['ADMIN', 'SYNDIC']}>
-                        <Utilisateurs />
-                    </PrivateRoute>
-                } />
-
-                <Route path="exercices" element={
-                    <PrivateRoute roles={['ADMIN', 'SYNDIC']}>
-                        <Exercices />
-                    </PrivateRoute>
-                } />
-
-                <Route path="cotisations" element={
-                    <PrivateRoute roles={['ADMIN', 'SYNDIC']}>
-                        <Cotisations />
-                    </PrivateRoute>
-                } />
-
-                <Route path="banques" element={
-                    <PrivateRoute roles={['ADMIN', 'SYNDIC']}>
-                        <Banques />
-                    </PrivateRoute>
-                } />
-
-                <Route path="caisses" element={
-                    <PrivateRoute roles={['ADMIN', 'SYNDIC']}>
-                        <Caisses />
-                    </PrivateRoute>
-                } />
-
-                <Route path="mouvements" element={
-                    <PrivateRoute roles={['ADMIN', 'SYNDIC']}>
-                        <Mouvements />
-                    </PrivateRoute>
-                } />
-
-                <Route path="fournisseurs" element={
-                    <PrivateRoute roles={['ADMIN', 'SYNDIC']}>
-                        <Fournisseurs />
-                    </PrivateRoute>
-                } />
-
-                <Route path="depenses" element={
-                    <PrivateRoute roles={['ADMIN', 'SYNDIC']}>
-                        <Depenses />
-                    </PrivateRoute>
-                } />
-
-                <Route path="achats" element={
-                    <PrivateRoute roles={['ADMIN', 'SYNDIC']}>
-                        <Achats />
-                    </PrivateRoute>
-                } />
-
-                {/* All authenticated roles can view (but COPROPRIETAIRE read-only) */}
-                <Route path="lots" element={<Lots />} />
-                <Route path="appels" element={<Appels />} />
-                <Route path="paiements" element={<Paiements />} />
-            </Route>
-
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
-    );
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
 }

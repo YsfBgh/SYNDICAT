@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev:backend": "cd server && npm run dev",
+    "dev:backend": "cd backend-jee && ..\\.tools\\apache-maven-3.9.9\\bin\\mvn.cmd exec:java",
     "dev:frontend": "cd client && npm run dev",
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "install:all": "cd server && npm install && cd ../client && npm install",
-    "setup:db": "cd server && node db/setup.js"
+    "install:all": "cd client && npm install",
+    "setup:db": "cd backend-jee && ..\\.tools\\apache-maven-3.9.9\\bin\\mvn.cmd exec:java \"-Dexec.args=--init-db\"",
+    "dashboard": "node dashboard/server.js"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

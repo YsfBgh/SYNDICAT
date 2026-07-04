@@ -1,87 +1,155 @@
+import {
+  Bell,
+  Building2,
+  ClipboardList,
+  CreditCard,
+  FileArchive,
+  Gauge,
+  Landmark,
+  LogOut,
+  Menu,
+  ReceiptText,
+  RefreshCw,
+  Settings,
+  ShieldCheck,
+  Users,
+  WalletCards,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useAppData } from '../context/AppDataContext';
 
-const navItems = [
-    {
-        section: 'Principal', items: [
-            { to: '/dashboard', icon: '📊', label: 'Tableau de bord' },
-        ]
-    },
-    {
-        section: 'Gestion', items: [
-            { to: '/syndicats', icon: '🏢', label: 'Syndicats', roles: ['ADMIN'] },
-            { to: '/utilisateurs', icon: '👥', label: 'Utilisateurs', roles: ['ADMIN', 'SYNDIC'] },
-            { to: '/lots', icon: '🏠', label: 'Lots', roles: ['ADMIN', 'SYNDIC', 'COPROPRIETAIRE'] },
-            { to: '/exercices', icon: '📅', label: 'Exercices', roles: ['ADMIN', 'SYNDIC'] },
-        ]
-    },
-    {
-        section: 'Finances', items: [
-            { to: '/cotisations', icon: '💰', label: 'Cotisations', roles: ['ADMIN', 'SYNDIC'] },
-            { to: '/appels', icon: '📋', label: 'Appels de Fonds', roles: ['ADMIN', 'SYNDIC', 'COPROPRIETAIRE'] },
-            { to: '/paiements', icon: '💳', label: 'Paiements', roles: ['ADMIN', 'SYNDIC', 'COPROPRIETAIRE'] },
-            { to: '/banques', icon: '🏦', label: 'Banques', roles: ['ADMIN', 'SYNDIC'] },
-            { to: '/caisses', icon: '🗃️', label: 'Caisses', roles: ['ADMIN', 'SYNDIC'] },
-            { to: '/mouvements', icon: '🔄', label: 'Mouvements', roles: ['ADMIN', 'SYNDIC'] },
-        ]
-    },
-    {
-        section: 'Achats & Dépenses', items: [
-            { to: '/fournisseurs', icon: '🚚', label: 'Fournisseurs', roles: ['ADMIN', 'SYNDIC'] },
-            { to: '/depenses', icon: '📉', label: 'Dépenses', roles: ['ADMIN', 'SYNDIC'] },
-            { to: '/achats', icon: '🛒', label: 'Achats', roles: ['ADMIN', 'SYNDIC'] },
-        ]
-    },
+const navGroups = [
+  {
+    title: 'Pilotage',
+    items: [
+      { to: '/dashboard', icon: Gauge, label: 'Vue portefeuille' },
+      { to: '/residences', icon: Building2, label: 'Résidences' },
+      { to: '/coproprietaires', icon: Users, label: 'Copropriétaires' },
+    ],
+  },
+  {
+    title: 'Recouvrement',
+    items: [
+      { to: '/appels', icon: ClipboardList, label: 'Appels de fonds' },
+      { to: '/paiements', icon: CreditCard, label: 'Paiements' },
+      { to: '/finance', icon: Landmark, label: 'Comptabilité' },
+    ],
+  },
+  {
+    title: 'Opérations',
+    items: [
+      { to: '/depenses', icon: ReceiptText, label: 'Dépenses & achats' },
+      { to: '/documents', icon: FileArchive, label: 'Documents & audits' },
+      { to: '/invitations', icon: Bell, label: 'Invitations' },
+    ],
+  },
+  {
+    title: 'Administration',
+    items: [
+      { to: '/parametres', icon: Settings, label: 'Parametres' },
+      { to: '/admin', icon: ShieldCheck, label: 'Super admin', roles: ['SUPER_ADMIN'] },
+    ],
+  },
 ];
 
-export default function Layout() {
-    const { user, logout } = useAuth();
+function canSee(item, role) {
+  return !item.roles || item.roles.includes(role);
+}
 
-    return (
-        <div className="app-layout">
-            <aside className="sidebar">
-                <div className="sidebar-logo">
-                    <div className="logo-icon">SP</div>
-                    <h1>SyndicPro</h1>
-                </div>
-                <nav className="sidebar-nav">
-                    {navItems.map((section) => {
-                        const visibleItems = section.items.filter(
-                            item => !item.roles || item.roles.includes(user?.role)
-                        );
-                        if (visibleItems.length === 0) return null;
-                        return (
-                            <div className="nav-section" key={section.section}>
-                                <div className="nav-section-title">{section.section}</div>
-                                {visibleItems.map((item) => (
-                                    <NavLink key={item.to} to={item.to}
-                                        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                                        <span className="icon">{item.icon}</span>
-                                        {item.label}
-                                    </NavLink>
-                                ))}
-                            </div>
-                        );
-                    })}
-                </nav>
-                <div className="sidebar-footer">
-                    <div className="sidebar-user">
-                        <div className="avatar">
-                            {user?.prenom?.[0]}{user?.nom?.[0]}
-                        </div>
-                        <div className="user-info">
-                            <div className="user-name">{user?.prenom} {user?.nom}</div>
-                            <div className="user-role">{user?.role}</div>
-                        </div>
-                        <button className="btn btn-sm btn-secondary" onClick={logout} title="Déconnexion">
-                            🚪
-                        </button>
-                    </div>
-                </div>
-            </aside>
-            <main className="main-content">
-                <Outlet />
-            </main>
+export default function Layout() {
+  const { user, logout } = useAuth();
+  const { action, error, loading, refresh } = useAppData();
+  const [open, setOpen] = useState(false);
+  const syncTone = error || action.status === 'error' ? 'error' : action.status === 'success' ? 'success' : loading || action.status === 'loading' ? 'loading' : 'idle';
+  const syncMessage = error || action.message || 'PostgreSQL connecte';
+
+  return (
+    <div className="app-shell">
+      <button className="mobile-menu" onClick={() => setOpen(true)} aria-label="Ouvrir le menu">
+        <Menu size={20} />
+      </button>
+
+      <aside className={`sidebar ${open ? 'is-open' : ''}`}>
+        <div className="brand-row">
+          <NavLink className="brand" to="/dashboard" onClick={() => setOpen(false)}>
+            <span className="brand-mark">SP</span>
+            <span>
+              <strong>SyndicPro</strong>
+              <small>Syndic Maroc</small>
+            </span>
+          </NavLink>
+          <button className="icon-button sidebar-close" onClick={() => setOpen(false)} aria-label="Fermer">
+            <X size={18} />
+          </button>
         </div>
-    );
+
+        <div className="tenant-card">
+          <span className="tenant-eyebrow">Compte actif</span>
+          <strong>{user?.role}</strong>
+          <span>{user?.ville || 'Tanger'} · {user?.email}</span>
+        </div>
+
+        <nav className="sidebar-nav">
+          {navGroups.map((group) => {
+            const items = group.items.filter((item) => canSee(item, user?.role));
+            if (!items.length) return null;
+            return (
+              <section key={group.title}>
+                <p>{group.title}</p>
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setOpen(false)}
+                      className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                    >
+                      <Icon size={18} />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  );
+                })}
+              </section>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-user">
+          <div className="avatar">{user?.prenom?.[0]}{user?.nom?.[0]}</div>
+          <div>
+            <strong>{user?.prenom} {user?.nom}</strong>
+            <span>{user?.email}</span>
+          </div>
+          <button className="icon-button" onClick={logout} aria-label="Déconnexion">
+            <LogOut size={18} />
+          </button>
+        </div>
+      </aside>
+
+      {open && <button className="scrim" aria-label="Fermer le menu" onClick={() => setOpen(false)} />}
+
+      <main className="main-content">
+        <header className="topbar" aria-label="Actions application">
+          <div className="topbar-actions">
+            <button className="icon-button" title="Notifications">
+              <Bell size={18} />
+            </button>
+            <button className={`sync-status sync-${syncTone}`} onClick={refresh} title={syncMessage}>
+              <RefreshCw size={16} />
+              <span>{syncMessage}</span>
+            </button>
+            <button className="btn btn-secondary">
+              <WalletCards size={17} />
+              Backend JEE
+            </button>
+          </div>
+        </header>
+        <Outlet />
+      </main>
+    </div>
+  );
 }

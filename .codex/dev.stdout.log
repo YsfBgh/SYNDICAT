@@ -1,0 +1,76 @@
+
+> syndicat-app@1.0.0 dev
+> concurrently "npm run dev:backend" "npm run dev:frontend"
+
+[0] 
+[0] > syndicat-app@1.0.0 dev:backend
+[0] > cd backend-jee && ..\.tools\apache-maven-3.9.9\bin\mvn.cmd exec:java
+[0] 
+[1] 
+[1] > syndicat-app@1.0.0 dev:frontend
+[1] > cd client && npm run dev
+[1] 
+[0] WARNING: A restricted method in java.lang.System has been called
+[0] WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/C:/Users/DELL/Downloads/SYNDICAT/.tools/apache-maven-3.9.9/lib/jansi-2.4.1.jar)
+[0] WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+[0] WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+[0] 
+[0] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+[0] WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Users/DELL/Downloads/SYNDICAT/.tools/apache-maven-3.9.9/lib/guava-33.2.1-jre.jar)
+[0] WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+[0] WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[1] 
+[1] > syndicat-client@1.0.0 dev
+[1] > vite
+[1] 
+[0] [INFO] Scanning for projects...
+[0] [INFO] 
+[0] [INFO] --------------------< com.syndicpro:syndicpro-jee >---------------------
+[0] [INFO] Building syndicpro-jee 1.0.0
+[0] [INFO]   from pom.xml
+[0] [INFO] --------------------------------[ jar ]---------------------------------
+[1] 
+[1]   [32m[1mVITE[22m v6.4.1[39m  [2mready in [0m[1m1624[22m[2m[0m ms[22m
+[1] 
+[1]   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5173[22m/[39m
+[1] [2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[0] [INFO] 
+[0] [INFO] --- exec:3.5.0:java (default-cli) @ syndicpro-jee ---
+[0] PostgreSQL database ready: jdbc:postgresql://localhost:5433/postgres
+[0] Jun 29, 2026 2:40:22 PM org.glassfish.jersey.server.wadl.WadlFeature configure
+[0] WARNING: JAXBContext implementation could not be found. WADL feature is disabled.
+[0] Jun 29, 2026 2:40:23 PM org.glassfish.grizzly.http.server.NetworkListener start
+[0] INFO: Started listener bound to [0.0.0.0:5000]
+[0] Jun 29, 2026 2:40:23 PM org.glassfish.grizzly.http.server.HttpServer start
+[0] INFO: [HttpServer] Started.
+[0] SyndicPro JEE API running on http://127.0.0.1:5000
+[0] jakarta.ws.rs.NotFoundException: HTTP 404 Not Found
+[0] 	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:271)
+[0] 	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+[0] 	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+[0] 	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+[0] 	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+[0] 	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+[0] 	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+[0] 	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+[0] 	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:696)
+[0] 	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+[0] 	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+[0] 	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+[0] 	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+[0] 	at java.base/java.lang.Thread.run(Thread.java:1474)
+[0] jakarta.ws.rs.NotFoundException: HTTP 404 Not Found
+[0] 	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:271)
+[0] 	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+[0] 	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+[0] 	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+[0] 	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+[0] 	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+[0] 	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+[0] 	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+[0] 	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:696)
+[0] 	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+[0] 	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+[0] 	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+[0] 	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+[0] 	at java.base/java.lang.Thread.run(Thread.java:1474)
