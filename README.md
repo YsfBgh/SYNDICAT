@@ -1,4 +1,4 @@
-# SyndicPro - Application de Gestion de Syndic & Copropriété
+# SYNDICATI - Application de Gestion de Syndic & Copropriété
 
 Une solution complète de gestion SaaS pour les syndicats de copropriété, basée sur votre schéma de base de données spécifique.
 
