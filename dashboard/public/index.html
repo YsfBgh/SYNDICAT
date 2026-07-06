@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyndicPro — Command Center</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07090f;
+      --surface: #0d1117;
+      --surface2: #161b22;
+      --border: rgba(255,255,255,0.07);
+      --border-bright: rgba(255,255,255,0.13);
+      --text: #e6edf3;
+      --text-muted: #7d8590;
+      --blue: #2f81f7;
+      --blue-dim: rgba(47,129,247,0.15);
+      --green: #3fb950;
+      --green-dim: rgba(63,185,80,0.15);
+      --yellow: #d29922;
+      --yellow-dim: rgba(210,153,34,0.15);
+      --pink: #db61a2;
+      --pink-dim: rgba(219,97,162,0.15);
+      --purple: #a371f7;
+      --purple-dim: rgba(163,113,247,0.15);
+      --cyan: #39d5ff;
+      --cyan-dim: rgba(57,213,255,0.12);
+      --orange: #e3b341;
+      --orange-dim: rgba(227,179,65,0.13);
+      --gray: #6e7681;
+      --gray-dim: rgba(110,118,129,0.15);
+      --red: #f85149;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Text', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+    /* ─── TOP BAR ─────────────────────────────────────────── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .topbar h1 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+    .topbar h1 span { color: var(--text-muted); font-weight: 400; }
+    .topbar-divider { width: 1px; height: 20px; background: var(--border); }
+    .branch-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blue-dim);
+      border: 1px solid rgba(47,129,247,0.3);
+      color: var(--blue);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .branch-badge::before { content: ''; width: 6px; height: 6px; background: var(--blue); border-radius: 50%; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .last-updated { color: var(--text-muted); font-size: 12px; }
+    .refresh-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border-bright);
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all .15s;
+    }
+    .refresh-btn:hover { color: var(--text); border-color: var(--blue); }
+
+    /* ─── MAIN LAYOUT ─────────────────────────────────────── */
+    .main { padding: 20px 24px; max-width: 1600px; margin: 0 auto; }
+
+    /* ─── STAT CARDS ──────────────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color .2s;
+    }
+    .stat-card:hover { border-color: var(--border-bright); }
+    .stat-card .stat-label { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+    .stat-card .stat-value { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.1; }
+    .stat-card .stat-sub { color: var(--text-muted); font-size: 11px; }
+    .stat-card.blue .stat-value { color: var(--blue); }
+    .stat-card.green .stat-value { color: var(--green); }
+    .stat-card.yellow .stat-value { color: var(--yellow); }
+    .stat-card.purple .stat-value { color: var(--purple); }
+    .stat-card.pink .stat-value { color: var(--pink); }
+
+    /* ─── GRID ────────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    .col-wide { grid-column: span 2; }
+    .col-full { grid-column: span 3; }
+
+    /* ─── PANEL ───────────────────────────────────────────── */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+    .panel-title .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .panel-title.blue { color: var(--blue); }
+    .panel-title.green { color: var(--green); }
+    .panel-title.yellow { color: var(--yellow); }
+    .panel-title.pink { color: var(--pink); }
+    .panel-title.purple { color: var(--purple); }
+    .panel-title.cyan { color: var(--cyan); }
+    .panel-title.orange { color: var(--orange); }
+    .panel-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 1px 8px;
+      border-radius: 10px;
+    }
+    .panel-body { padding: 14px 16px; }
+
+    /* ─── AGENTS ──────────────────────────────────────────── */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .agent-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      transition: border-color .2s, background .2s;
+      cursor: default;
+    }
+    .agent-card:hover { background: rgba(255,255,255,0.03); }
+    .agent-card.blue { border-left: 3px solid var(--blue); }
+    .agent-card.green { border-left: 3px solid var(--green); }
+    .agent-card.yellow { border-left: 3px solid var(--yellow); }
+    .agent-card.pink { border-left: 3px solid var(--pink); }
+    .agent-card.purple { border-left: 3px solid var(--purple); }
+    .agent-card.cyan { border-left: 3px solid var(--cyan); }
+    .agent-card.orange { border-left: 3px solid var(--orange); }
+    .agent-card.gray { border-left: 3px solid var(--gray); }
+    .agent-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .agent-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 8px; }
+    .agent-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-weight: 500;
+      border: 1px solid;
+    }
+    .tag-blue { color: var(--blue); border-color: rgba(47,129,247,.3); background: var(--blue-dim); }
+    .tag-green { color: var(--green); border-color: rgba(63,185,80,.3); background: var(--green-dim); }
+    .tag-yellow { color: var(--yellow); border-color: rgba(210,153,34,.3); background: var(--yellow-dim); }
+    .tag-pink { color: var(--pink); border-color: rgba(219,97,162,.3); background: var(--pink-dim); }
+    .tag-purple { color: var(--purple); border-color: rgba(163,113,247,.3); background: var(--purple-dim); }
+    .tag-cyan { color: var(--cyan); border-color: rgba(57,213,255,.3); background: var(--cyan-dim); }
+    .tag-orange { color: var(--orange); border-color: rgba(227,179,65,.3); background: var(--orange-dim); }
+    .tag-gray { color: var(--gray); border-color: rgba(110,118,129,.3); background: var(--gray-dim); }
+    .tag-builtin { color: var(--text-muted); border-color: var(--border); background: var(--surface2); font-style: italic; }
+
+    /* ─── SKILLS ──────────────────────────────────────────── */
+    .skills-list { display: flex; flex-direction: column; gap: 6px; }
+    .skill-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      transition: background .15s;
+    }
+    .skill-item:hover { background: var(--surface2); }
+    .skill-icon { font-size: 16px; width: 24px; text-align: center; flex-shrink: 0; }
+    .skill-info { flex: 1; min-width: 0; }
+    .skill-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .skill-desc { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .skill-cat {
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* ─── TOKEN USAGE ─────────────────────────────────────── */
+    .token-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .token-stat {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .token-stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .token-stat-value { font-size: 20px; font-weight: 700; }
+    .token-stat-value.blue { color: var(--blue); }
+    .token-stat-value.green { color: var(--green); }
+    .token-stat-value.yellow { color: var(--yellow); }
+    .token-stat-value.purple { color: var(--purple); }
+    .sessions-list { display: flex; flex-direction: column; gap: 6px; }
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      background: var(--surface2);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .session-id { font-family: 'SF Mono', Consolas, monospace; font-size: 11px; color: var(--blue); }
+    .session-msgs { font-size: 11px; color: var(--text-muted); }
+    .session-tokens { font-size: 11px; color: var(--green); font-weight: 600; }
+    .session-time { font-size: 11px; color: var(--text-muted); }
+
+    /* ─── GIT ─────────────────────────────────────────────── */
+    .git-commits { display: flex; flex-direction: column; gap: 5px; }
+    .commit-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      transition: background .15s;
+    }
+    .commit-row:hover { background: var(--surface2); }
+    .commit-hash { font-family: 'SF Mono', Consolas, monospace; font-size: 11px; color: var(--blue); width: 52px; flex-shrink: 0; }
+    .commit-msg { flex: 1; font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .commit-time { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .changed-files-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: var(--yellow-dim);
+      border: 1px solid rgba(210,153,34,.25);
+      border-radius: 7px;
+    }
+    .changed-files-row.clean { background: var(--green-dim); border-color: rgba(63,185,80,.25); color: var(--green); }
+    .changed-files-row span { font-size: 12px; color: var(--yellow); font-weight: 500; }
+    .changed-files-row.clean span { color: var(--green); }
+
+    /* ─── HOOKS ───────────────────────────────────────────── */
+    .hooks-list { display: flex; flex-direction: column; gap: 7px; }
+    .hook-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .hook-event {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid rgba(63,185,80,.3);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .hook-body { flex: 1; min-width: 0; }
+    .hook-cmd {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hook-source { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ─── PERMISSIONS ─────────────────────────────────────── */
+    .perms-list { display: flex; flex-direction: column; gap: 5px; }
+    .perm-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    .perm-row.allow { background: var(--green-dim); border: 1px solid rgba(63,185,80,.2); }
+    .perm-row.deny { background: rgba(248,81,73,.1); border: 1px solid rgba(248,81,73,.2); }
+    .perm-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .perm-badge.allow { background: var(--green); color: #000; }
+    .perm-badge.deny { background: var(--red); color: #fff; }
+    .perm-rule { font-family: 'SF Mono', Consolas, monospace; font-size: 11px; color: var(--text); }
+    .perm-source { font-size: 10px; color: var(--text-muted); margin-left: auto; }
+
+    /* ─── LOADING / ERROR ─────────────────────────────────── */
+    .loading { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 2px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty { color: var(--text-muted); font-size: 12px; padding: 8px 0; text-align: center; }
+
+    /* ─── PULSE DOT ───────────────────────────────────────── */
+    .live-dot {
+      width: 7px; height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      position: relative;
+    }
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: var(--green);
+      opacity: .3;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: .3; } 50% { transform: scale(1.8); opacity: 0; } }
+
+    @media (max-width: 1200px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .col-wide { grid-column: span 2; }
+      .col-full { grid-column: span 2; }
+      .stats-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+      .col-wide, .col-full { grid-column: span 1; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .agents-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-mark">⚡</div>
+    <h1>SyndicPro <span>/ Command Center</span></h1>
+  </div>
+  <div class="topbar-divider"></div>
+  <div class="branch-badge" id="branchBadge">loading...</div>
+  <div class="topbar-right">
+    <div class="live-dot" title="Live data"></div>
+    <div class="last-updated" id="lastUpdated">—</div>
+    <button class="refresh-btn" onclick="loadData()">↺ Refresh</button>
+  </div>
+</div>
+
+<div class="main" id="main">
+  <div class="loading"><div class="spinner"></div>Loading command center...</div>
+</div>
+
+<script>
+function fmt(n) {
+  if (n >= 1_000_000) return (n/1_000_000).toFixed(1) + 'M';
+  if (n >= 1_000) return (n/1_000).toFixed(1) + 'K';
+  return n.toString();
+}
+function timeAgo(ts) {
+  if (!ts) return '—';
+  const diff = Date.now() - new Date(ts).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + 'm ago';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + 'h ago';
+  return Math.floor(h / 24) + 'd ago';
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+const colorMap = {
+  blue: 'blue', green: 'green', yellow: 'yellow', pink: 'pink',
+  purple: 'purple', cyan: 'cyan', orange: 'orange', gray: 'gray'
+};
+
+function renderAgents(agents) {
+  if (!agents.length) return '<div class="empty">No agents found</div>';
+  return '<div class="agents-grid">' + agents.map(a => {
+    const c = colorMap[a.color] || 'blue';
+    const modelTag = `<span class="tag tag-${c}">${esc(a.model)}</span>`;
+    const builtinTag = a.builtin ? '<span class="tag tag-builtin">built-in</span>' : '<span class="tag tag-green">project</span>';
+    const memTag = a.memory && a.memory !== 'none' ? `<span class="tag tag-gray">${esc(a.memory)}</span>` : '';
+    return `<div class="agent-card ${c}">
+      <div class="agent-name">${esc(a.name)}</div>
+      <div class="agent-desc">${esc(a.description)}</div>
+      <div class="agent-meta">${modelTag}${builtinTag}${memTag}</div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function renderSkills(skills) {
+  return '<div class="skills-list">' + skills.map(s =>
+    `<div class="skill-item">
+      <div class="skill-icon">${s.icon}</div>
+      <div class="skill-info">
+        <div class="skill-name">/${esc(s.name)}</div>
+        <div class="skill-desc">${esc(s.description)}</div>
+      </div>
+      <div class="skill-cat">${esc(s.category)}</div>
+    </div>`
+  ).join('') + '</div>';
+}
+
+function renderTokens(tokens) {
+  if (!tokens) return '<div class="empty">Token data unavailable</div>';
+  const total = tokens.totalInput + tokens.totalOutput + tokens.totalCacheRead + tokens.totalCacheCreate;
+  return `
+    <div class="token-grid">
+      <div class="token-stat">
+        <div class="token-stat-label">Output Tokens</div>
+        <div class="token-stat-value green">${fmt(tokens.totalOutput)}</div>
+      </div>
+      <div class="token-stat">
+        <div class="token-stat-label">Input Tokens</div>
+        <div class="token-stat-value blue">${fmt(tokens.totalInput)}</div>
+      </div>
+      <div class="token-stat">
+        <div class="token-stat-label">Cache Reads</div>
+        <div class="token-stat-value yellow">${fmt(tokens.totalCacheRead)}</div>
+      </div>
+      <div class="token-stat">
+        <div class="token-stat-label">Cache Creates</div>
+        <div class="token-stat-value purple">${fmt(tokens.totalCacheCreate)}</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">${tokens.totalMessages} API calls · ${fmt(total)} total tokens across all sessions</div>
+    <div class="sessions-list">` +
+    tokens.sessions.map(s => `
+      <div class="session-row">
+        <span class="session-id">${esc(s.id)}…</span>
+        <span class="session-msgs">${s.messages} msg</span>
+        <span class="session-tokens">${fmt(s.input + s.output)} tok</span>
+        <span class="session-time">${timeAgo(s.last)}</span>
+      </div>`).join('') +
+    '</div>';
+}
+
+function renderGit(git) {
+  const commits = git.commits.map(c =>
+    `<div class="commit-row">
+      <span class="commit-hash">${esc(c.hash)}</span>
+      <span class="commit-msg">${esc(c.msg)}</span>
+      <span class="commit-time">${esc(c.time)}</span>
+    </div>`
+  ).join('');
+  const status = git.changedFiles > 0
+    ? `<div class="changed-files-row"><span>⚡ ${git.changedFiles} uncommitted file${git.changedFiles !== 1 ? 's' : ''}</span></div>`
+    : `<div class="changed-files-row clean"><span>✓ Working tree clean</span></div>`;
+  return `<div class="git-commits">${commits}</div>${status}`;
+}
+
+function renderHooks(hooks) {
+  if (!hooks.length) return '<div class="empty">No hooks configured</div>';
+  return '<div class="hooks-list">' + hooks.map(h =>
+    `<div class="hook-row">
+      <span class="hook-event">${esc(h.event)}</span>
+      <div class="hook-body">
+        <div class="hook-cmd">${esc(h.command.length > 80 ? h.command.slice(0, 80) + '…' : h.command)}</div>
+        <div class="hook-source">type: ${esc(h.type)} · source: ${esc(h.source)}</div>
+      </div>
+    </div>`
+  ).join('') + '</div>';
+}
+
+function renderPerms(allow, deny) {
+  if (!allow.length && !deny.length) return '<div class="empty">No permission rules</div>';
+  return '<div class="perms-list">' +
+    allow.map(p => `<div class="perm-row allow"><span class="perm-badge allow">ALLOW</span><span class="perm-rule">${esc(p.rule)}</span><span class="perm-source">${esc(p.source)}</span></div>`).join('') +
+    deny.map(p => `<div class="perm-row deny"><span class="perm-badge deny">DENY</span><span class="perm-rule">${esc(p.rule)}</span><span class="perm-source">${esc(p.source)}</span></div>`).join('') +
+    '</div>';
+}
+
+async function loadData() {
+  try {
+    const res = await fetch('/api/data');
+    const d = await res.json();
+
+    // Top bar
+    document.getElementById('branchBadge').textContent = d.git.branch;
+    document.getElementById('lastUpdated').textContent = 'Updated ' + timeAgo(d.timestamp);
+
+    const projectAgents = d.agents.filter(a => !a.builtin);
+    const builtinAgents = d.agents.filter(a => a.builtin);
+    const totalTokens = d.tokens ? d.tokens.totalInput + d.tokens.totalOutput + d.tokens.totalCacheRead + d.tokens.totalCacheCreate : 0;
+
+    document.getElementById('main').innerHTML = `
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card blue">
+          <div class="stat-label">Project Agents</div>
+          <div class="stat-value">${projectAgents.length}</div>
+          <div class="stat-sub">+ ${builtinAgents.length} built-in</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Skills</div>
+          <div class="stat-value">${d.skills.length}</div>
+          <div class="stat-sub">slash commands</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">Active Hooks</div>
+          <div class="stat-value">${d.hooks.length}</div>
+          <div class="stat-sub">${d.allow.length} allow · ${d.deny.length} deny</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">Sessions</div>
+          <div class="stat-value">${d.tokens ? d.tokens.sessions.length : '—'}</div>
+          <div class="stat-sub">${d.tokens ? d.tokens.totalMessages + ' API calls' : 'no data'}</div>
+        </div>
+        <div class="stat-card pink">
+          <div class="stat-label">Total Tokens</div>
+          <div class="stat-value">${d.tokens ? fmt(totalTokens) : '—'}</div>
+          <div class="stat-sub">${d.tokens ? fmt(d.tokens.totalOutput) + ' output' : 'no data'}</div>
+        </div>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="grid">
+
+        <!-- Agents (wide) -->
+        <div class="panel col-wide">
+          <div class="panel-header">
+            <div class="panel-title blue"><div class="dot"></div>Agents</div>
+            <div class="panel-badge">${d.agents.length} total</div>
+          </div>
+          <div class="panel-body">${renderAgents(d.agents)}</div>
+        </div>
+
+        <!-- Skills -->
+        <div class="panel" style="grid-row: span 2;">
+          <div class="panel-header">
+            <div class="panel-title green"><div class="dot"></div>Skills</div>
+            <div class="panel-badge">${d.skills.length}</div>
+          </div>
+          <div class="panel-body">${renderSkills(d.skills)}</div>
+        </div>
+
+        <!-- Token Usage -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title yellow"><div class="dot"></div>Token Usage</div>
+            <div class="panel-badge">${d.tokens ? d.tokens.sessions.length + ' sessions' : 'N/A'}</div>
+          </div>
+          <div class="panel-body">${renderTokens(d.tokens)}</div>
+        </div>
+
+        <!-- Git -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title cyan"><div class="dot"></div>Git</div>
+            <div class="panel-badge">${d.git.changedFiles} changed</div>
+          </div>
+          <div class="panel-body">${renderGit(d.git)}</div>
+        </div>
+
+        <!-- Hooks -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title orange"><div class="dot"></div>Hooks</div>
+            <div class="panel-badge">${d.hooks.length}</div>
+          </div>
+          <div class="panel-body">${renderHooks(d.hooks)}</div>
+        </div>
+
+        <!-- Permissions -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title purple"><div class="dot"></div>Permissions</div>
+            <div class="panel-badge">${d.allow.length + d.deny.length}</div>
+          </div>
+          <div class="panel-body">${renderPerms(d.allow, d.deny)}</div>
+        </div>
+
+      </div>
+    `;
+  } catch (e) {
+    document.getElementById('main').innerHTML = `<div class="loading" style="color:var(--red)">Error loading data: ${esc(e.message)}</div>`;
+  }
+}
+
+loadData();
+// Auto-refresh every 30s
+setInterval(loadData, 30000);
+</script>
+</body>
+</html>

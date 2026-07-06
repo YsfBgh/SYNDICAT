@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Video Calling — Strategic Analysis</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --green: #16a34a;
+      --green-light: #f0fdf4;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --yellow: #d97706;
+      --yellow-light: #fffbeb;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-600: #4b5563;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10pt;
+      color: var(--gray-800);
+      background: #fff;
+      line-height: 1.6;
+      padding: 40px 48px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── COVER ─────────────────────────────────────── */
+    .cover {
+      border-left: 4px solid var(--blue);
+      padding: 20px 24px;
+      margin-bottom: 32px;
+      background: var(--blue-light);
+      border-radius: 0 8px 8px 0;
+    }
+    .cover-label {
+      font-size: 9pt;
+      font-weight: 600;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 6px;
+    }
+    .cover h1 {
+      font-size: 20pt;
+      font-weight: 700;
+      color: var(--gray-900);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .cover-meta {
+      font-size: 9pt;
+      color: var(--gray-600);
+      display: flex;
+      gap: 20px;
+    }
+    .cover-meta span::before { content: '· '; }
+    .cover-meta span:first-child::before { content: ''; }
+
+    /* ── VERDICT BOX ───────────────────────────────── */
+    .verdict {
+      background: var(--gray-900);
+      color: #f9fafb;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+    }
+    .verdict-label {
+      font-size: 8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .verdict p {
+      font-size: 10.5pt;
+      color: #f3f4f6;
+      line-height: 1.5;
+    }
+    .verdict strong { color: #fff; }
+
+    /* ── SECTION ───────────────────────────────────── */
+    .section { margin-bottom: 28px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--gray-200);
+    }
+    .section-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 8pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .section h2 {
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    p { margin-bottom: 8px; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── CALLOUT ───────────────────────────────────── */
+    .callout {
+      border-left: 3px solid;
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 12px 0;
+      font-size: 9.5pt;
+    }
+    .callout.blue { border-color: var(--blue); background: var(--blue-light); color: #1e40af; }
+    .callout.green { border-color: var(--green); background: var(--green-light); color: #14532d; }
+    .callout.red { border-color: var(--red); background: var(--red-light); color: #7f1d1d; }
+    .callout.yellow { border-color: var(--yellow); background: var(--yellow-light); color: #78350f; }
+    .callout strong { font-weight: 600; }
+
+    /* ── TABLE ─────────────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin: 12px 0;
+    }
+    thead tr { background: var(--gray-900); color: #fff; }
+    thead th {
+      padding: 7px 10px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 8.5pt;
+    }
+    tbody tr:nth-child(even) { background: var(--gray-50); }
+    tbody tr:hover { background: var(--blue-light); }
+    tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--gray-200);
+      vertical-align: top;
+    }
+    .tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 8pt;
+      font-weight: 600;
+    }
+    .tag-green { background: var(--green-light); color: var(--green); }
+    .tag-red { background: var(--red-light); color: var(--red); }
+    .tag-yellow { background: var(--yellow-light); color: var(--yellow); }
+    .tag-blue { background: var(--blue-light); color: var(--blue); }
+
+    /* ── TWO COLUMNS ───────────────────────────────── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+    .col-box {
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .col-box h4 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .col-box h4.green { color: var(--green); }
+    .col-box h4.red { color: var(--red); }
+    .col-box ul { padding-left: 14px; }
+    .col-box li { font-size: 9pt; margin-bottom: 4px; }
+
+    /* ── TIMELINE ──────────────────────────────────── */
+    .timeline { margin: 12px 0; }
+    .tl-item {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .tl-dot {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .tl-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8pt;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .tl-circle.blue { background: var(--blue); }
+    .tl-circle.green { background: var(--green); }
+    .tl-circle.yellow { background: var(--yellow); }
+    .tl-line {
+      width: 2px;
+      flex: 1;
+      background: var(--gray-200);
+      margin-top: 4px;
+    }
+    .tl-content { padding-top: 4px; padding-bottom: 10px; }
+    .tl-title { font-size: 10pt; font-weight: 700; color: var(--gray-900); margin-bottom: 3px; }
+    .tl-sub { font-size: 9pt; color: var(--gray-600); }
+
+    /* ── PRINT ─────────────────────────────────────── */
+    @media print {
+      body { padding: 0; font-size: 9.5pt; }
+      .section { page-break-inside: avoid; }
+      .callout { page-break-inside: avoid; }
+      table { page-break-inside: avoid; }
+      .tl-item { page-break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+    }
+
+    @media screen {
+      body { padding: 40px 48px; }
+      .print-btn {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--blue);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 10pt;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(37,99,235,.4);
+      }
+      .print-btn:hover { background: #1d4ed8; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-label">Strategic Analysis · SyndicPro</div>
+  <h1>Video Calling Feature — Build vs. Skip?</h1>
+  <div class="cover-meta">
+    <span>April 2026</span>
+    <span>Mobile · Property Management SaaS</span>
+    <span>Confidential</span>
+  </div>
+</div>
+
+<!-- VERDICT -->
+<div class="verdict">
+  <div class="verdict-label">Bottom Line</div>
+  <p><strong>Do not build native video for the MVP.</strong> Auto-generate a Google Meet / Jitsi link for AGMs (1 day of work). Revisit at month 6–12 if paying clients request it. If you do build it, use <strong>100ms or Agora</strong> — never WebRTC from scratch.</p>
+</div>
+
+<!-- 1. PRODUCT VALUE -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <h2>Product Value</h2>
+  </div>
+  <p>AGMs happen <strong>1–2 times per year</strong> per building. Day-to-day syndic/resident interaction is almost entirely async — payments, complaints, documents, announcements. Video calling solves a low-frequency problem.</p>
+
+  <div class="two-col">
+    <div class="col-box">
+      <h4 class="green">Genuinely Useful</h4>
+      <ul>
+        <li>Remote AGMs for absent owners</li>
+        <li>Syndic + board formal discussions</li>
+        <li>Emergency building coordination</li>
+      </ul>
+    </div>
+    <div class="col-box">
+      <h4 class="red">Not Worth It</h4>
+      <ul>
+        <li>Noise/neighbor complaints → use chat</li>
+        <li>Payment reminders → push notification</li>
+        <li>Maintenance requests → form + photo</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout yellow">
+    <strong>Reality check:</strong> Users already have WhatsApp, Zoom, and Google Meet. They will use your app for building management — not as their primary video tool. Do not compete with free infrastructure.
+  </div>
+</div>
+
+<!-- 2. TECHNICAL COMPLEXITY -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <h2>Technical Complexity</h2>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Approach</th>
+        <th>Dev Time</th>
+        <th>Difficulty</th>
+        <th>Verdict</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>WebRTC from scratch</strong><br><small>Signaling + STUN/TURN + SFU (Mediasoup/Janus)</small></td>
+        <td>4–6 months</td>
+        <td><span class="tag tag-red">Very High</span></td>
+        <td><span class="tag tag-red">Avoid</span></td>
+      </tr>
+      <tr>
+        <td><strong>Agora / 100ms / Twilio SDK</strong><br><small>React Native SDK integration</small></td>
+        <td>2–4 weeks</td>
+        <td><span class="tag tag-yellow">Medium</span></td>
+        <td><span class="tag tag-yellow">V2 only</span></td>
+      </tr>
+      <tr>
+        <td><strong>Deep link (Google Meet / Jitsi)</strong><br><small>Generate link on AGM creation, send via push</small></td>
+        <td>1 day</td>
+        <td><span class="tag tag-green">Trivial</span></td>
+        <td><span class="tag tag-green">MVP now</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout red">
+    <strong>WebRTC from scratch is a trap.</strong> TURN server management, NAT traversal, SFU clusters for >6 participants, iOS audio session routing, Android battery optimization — each of these is a multi-day debugging rabbit hole.
+  </div>
+</div>
+
+<!-- 3. PERFORMANCE -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <h2>Performance &amp; Scalability</h2>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Scale</th><th>P2P WebRTC</th><th>SDK (Agora/100ms)</th><th>Risk</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>10–20 users</td>
+        <td>Works fine</td>
+        <td>Works fine</td>
+        <td><span class="tag tag-green">Low</span></td>
+      </tr>
+      <tr>
+        <td>50 users (AGM)</td>
+        <td>Degrades badly</td>
+        <td>Handles well (SFU)</td>
+        <td><span class="tag tag-yellow">Medium</span></td>
+      </tr>
+      <tr>
+        <td>100+ users</td>
+        <td>Unusable without SFU</td>
+        <td>Scales with infra</td>
+        <td><span class="tag tag-red">High if DIY</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout blue">
+    <strong>MENA market note:</strong> Mobile network variability is high. Agora has data centers in the region. A 100-person AGM with 30 participants on 3G will need adaptive bitrate and aggressive packet loss recovery — this is built into Agora/100ms, not into DIY WebRTC.
+  </div>
+</div>
+
+<!-- 4. COST -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <h2>Cost Analysis</h2>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Provider</th><th>Free Tier</th><th>Per min/user</th><th>50-user AGM (2h)</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Agora</strong></td>
+        <td>10,000 min/month</td>
+        <td>$0.0099</td>
+        <td>~$0 (in free tier)</td>
+      </tr>
+      <tr>
+        <td><strong>100ms</strong></td>
+        <td>10,000 min/month</td>
+        <td>$0.003–0.007</td>
+        <td>~$0 (in free tier)</td>
+      </tr>
+      <tr>
+        <td><strong>Twilio Video</strong></td>
+        <td>None</td>
+        <td>$0.004</td>
+        <td>~$24</td>
+      </tr>
+      <tr>
+        <td><strong>WebRTC self-hosted</strong></td>
+        <td>—</td>
+        <td>Bandwidth cost</td>
+        <td>$50–200/month infra + dev time</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout green">
+    <strong>Key insight:</strong> A syndic app serving 50 buildings × 2 AGMs/year = ~100 events/year. At 50 users × 120 min, that's 6,000 min/event. You will stay on Agora's or 100ms's <strong>free tier for 12–18 months</strong>. The cost argument against SDKs does not apply at this scale.
+  </div>
+</div>
+
+<!-- 5. MVP STRATEGY -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <h2>MVP Strategy — Staged Roadmap</h2>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot">
+        <div class="tl-circle blue">M1</div>
+        <div class="tl-line"></div>
+      </div>
+      <div class="tl-content">
+        <div class="tl-title">Phase 1 · MVP (Months 1–6)</div>
+        <div class="tl-sub">Build core: payments, complaints, documents, AGM scheduling, announcements. For meetings: auto-generate a Google Meet or Jitsi link on AGM creation → send via push. Dev time: 1 day. Cost: $0.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">
+        <div class="tl-circle yellow">M6</div>
+        <div class="tl-line"></div>
+      </div>
+      <div class="tl-content">
+        <div class="tl-title">Phase 2 · Validate demand (Months 6–12)</div>
+        <div class="tl-sub">Survey paying clients: "Would you pay more for integrated video vs. Google Meet?" If &gt;60% say yes → build with 100ms (3 weeks dev, ~$50/month at scale). If not → keep links.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">
+        <div class="tl-circle green">M12</div>
+      </div>
+      <div class="tl-content">
+        <div class="tl-title">Phase 3 · Native video (Month 12+)</div>
+        <div class="tl-sub">AGM recording with transcription, in-meeting voting, attendance attestation (legal records). Video becomes a workflow feature, not just a call. This is a real differentiator.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. ALTERNATIVES -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <h2>Alternatives Comparison</h2>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Option</th><th>Dev Cost</th><th>Pros</th><th>Cons</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Google Meet link</strong></td>
+        <td><span class="tag tag-green">1 day</span></td>
+        <td>Familiar, reliable, free</td>
+        <td>Breaks app immersion, needs Google account</td>
+      </tr>
+      <tr>
+        <td><strong>Jitsi embed (WebView)</strong></td>
+        <td><span class="tag tag-yellow">1 week</span></td>
+        <td>Free, no accounts needed, self-hostable</td>
+        <td>Poor WebView performance on mobile</td>
+      </tr>
+      <tr>
+        <td><strong>Agora / 100ms native SDK</strong></td>
+        <td><span class="tag tag-yellow">3–4 weeks</span></td>
+        <td>Full UX control, integrated with AGM data</td>
+        <td>SDK dependency, ongoing maintenance</td>
+      </tr>
+      <tr>
+        <td><strong>WebRTC from scratch</strong></td>
+        <td><span class="tag tag-red">4–6 months</span></td>
+        <td>Full control, no vendor lock-in</td>
+        <td>High complexity, high cost, not worth it at this scale</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 7. RECOMMENDATION -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">7</div>
+    <h2>Final Recommendation</h2>
+  </div>
+
+  <div class="callout blue">
+    <strong>The strategic question is not "WebRTC vs. Agora."</strong><br>
+    It's: <em>"Is video the feature that makes or breaks a syndic choosing your app over a competitor?"</em><br><br>
+    Today, the answer is <strong>no</strong>. The features that win in this market are automated payment reminders that actually get paid, transparent complaint tracking, and simple document management. Get those right first.
+  </div>
+
+  <p style="margin-top:12px;">Video calling is a commodity. A syndic app that handles payments, complaints, and documents better than a spreadsheet — and sends a Google Meet link for the AGM — will outcompete a flashy app with buggy native video and mediocre core features.</p>
+
+  <div class="two-col" style="margin-top:14px;">
+    <div class="col-box">
+      <h4 style="color:var(--blue)">Do now</h4>
+      <ul>
+        <li>Generate Jitsi/Meet link on AGM creation</li>
+        <li>Ship push notification with meeting link</li>
+        <li>Focus on payments + complaints + docs</li>
+      </ul>
+    </div>
+    <div class="col-box">
+      <h4 style="color:var(--gray-600)">Do later (with revenue)</h4>
+      <ul>
+        <li>Native video with 100ms or Agora</li>
+        <li>AGM recording + transcription</li>
+        <li>In-meeting voting + attendance log</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT BUTTON (screen only) -->
+<button class="print-btn" onclick="window.print()">Save as PDF</button>
+
+</body>
+</html>

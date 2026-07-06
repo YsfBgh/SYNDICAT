@@ -1,48 +1,81 @@
-export function Modal({ title, onClose, children, footer }) {
-    return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal" onClick={(e) => e.stopPropagation()}>
-                <div className="modal-header">
-                    <h3>{title}</h3>
-                    <button className="modal-close" onClick={onClose}>&times;</button>
-                </div>
-                <div className="modal-body">{children}</div>
-                {footer && <div className="modal-footer">{footer}</div>}
-            </div>
-        </div>
-    );
-}
+import { Search } from 'lucide-react';
 
-export function Loading() {
-    return <div className="loading"><div className="spinner"></div></div>;
-}
-
-export function EmptyState({ icon = '📭', message = 'Aucune donnée' }) {
-    return (
-        <div className="empty-state">
-            <div className="icon">{icon}</div>
-            <p>{message}</p>
-        </div>
-    );
-}
-
-export function Badge({ type = 'neutral', children }) {
-    return <span className={`badge badge-${type}`}>{children}</span>;
+export function Badge({ tone = 'neutral', children }) {
+  return <span className={`badge badge-${tone}`}>{children}</span>;
 }
 
 export function StatusBadge({ status }) {
-    const map = {
-        ACTIF: { type: 'success', label: 'Actif' },
-        INACTIF: { type: 'neutral', label: 'Inactif' },
-        SUSPENDU: { type: 'danger', label: 'Suspendu' },
-        EN_ATTENTE: { type: 'warning', label: 'En attente' },
-        PAYE: { type: 'success', label: 'Payé' },
-        PARTIEL: { type: 'info', label: 'Partiel' },
-        VALIDE: { type: 'success', label: 'Validé' },
-        ANNULE: { type: 'danger', label: 'Annulé' },
-        ENTREE: { type: 'success', label: 'Entrée' },
-        SORTIE: { type: 'danger', label: 'Sortie' },
-    };
-    const info = map[status] || { type: 'neutral', label: status };
-    return <Badge type={info.type}>{info.label}</Badge>;
+  const map = {
+    ACTIF: ['success', 'Actif'],
+    ACTIVE: ['success', 'Active'],
+    INACTIF: ['warning', 'Inactif'],
+    SUSPENDU: ['danger', 'Suspendu'],
+    SUPPRIMEE: ['danger', 'Supprimee'],
+    PENDING: ['warning', 'En attente'],
+    SUSPENDED: ['danger', 'Suspendu'],
+    EN_ATTENTE: ['warning', 'En attente'],
+    PAYE: ['success', 'Payé'],
+    PARTIEL: ['info', 'Partiel'],
+    VALIDE: ['success', 'Validé'],
+    ANNULE: ['danger', 'Annulé'],
+    BROUILLON: ['neutral', 'Brouillon'],
+    PLANIFIE: ['info', 'Planifié'],
+    ENVOYE: ['success', 'Envoyé'],
+    EXPIRE: ['danger', 'Expiré'],
+  };
+  const [tone, label] = map[status] || ['neutral', status];
+  return <Badge tone={tone}>{label}</Badge>;
+}
+
+export function MetricCard({ icon: Icon, label, value, meta, tone = 'blue' }) {
+  return (
+    <article className={`metric-card tone-${tone}`}>
+      <div className="metric-icon">{Icon && <Icon size={21} />}</div>
+      <div>
+        <span>{label}</span>
+        <strong>{value}</strong>
+        {meta && <small>{meta}</small>}
+      </div>
+    </article>
+  );
+}
+
+export function SectionHeader({ kicker, title, actions, children }) {
+  return (
+    <div className="section-header">
+      <div>
+        {kicker && <span className="kicker">{kicker}</span>}
+        <h2>{title}</h2>
+        {children && <p>{children}</p>}
+      </div>
+      {actions && <div className="section-actions">{actions}</div>}
+    </div>
+  );
+}
+
+export function SearchBox({ value, onChange, placeholder = 'Rechercher' }) {
+  return (
+    <label className="search-box">
+      <Search size={17} />
+      <input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
+    </label>
+  );
+}
+
+export function Loading() {
+  return (
+    <div className="loading">
+      <span />
+      Chargement
+    </div>
+  );
+}
+
+export function EmptyState({ title = 'Aucune donnée', body = 'Ajoutez un élément pour commencer.' }) {
+  return (
+    <div className="empty-state">
+      <strong>{title}</strong>
+      <span>{body}</span>
+    </div>
+  );
 }
