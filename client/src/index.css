@@ -20,6 +20,19 @@
   --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+:root[data-theme="dark"] {
+  --bg: #111827;
+  --surface: #1f2937;
+  --surface-muted: #111827;
+  --ink: #f8fafc;
+  --ink-soft: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --line: rgba(255, 255, 255, 0.08);
+  --sidebar: #0f172a;
+  --sidebar-soft: #111827;
+  --shadow: 0 18px 42px rgba(15, 23, 42, 0.45);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -114,6 +127,69 @@ table {
 .input-shell {
   align-items: center;
   display: flex;
+}
+
+:root,
+html[data-theme="light"] {
+  background: var(--bg);
+}
+
+html[data-theme="dark"] body {
+  background: #0b1120;
+}
+
+html[data-theme="dark"] .sidebar {
+  background: var(--sidebar);
+}
+
+html[data-theme="dark"] .tenant-card,
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .table-card,
+html[data-theme="dark"] .residence-row-card,
+html[data-theme="dark"] .document-tile,
+html[data-theme="dark"] .login-panel {
+  background: #111827;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .brand strong,
+html[data-theme="dark"] .brand small,
+html[data-theme="dark"] .tenant-card span,
+html[data-theme="dark"] .sidebar-user span,
+html[data-theme="dark"] td,
+html[data-theme="dark"] th,
+html[data-theme="dark"] .panel-empty,
+html[data-theme="dark"] .notification-list article,
+html[data-theme="dark"] .residence-row-card,
+html[data-theme="dark"] .inline-stats > span,
+html[data-theme="dark"] .search-box,
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .btn-ghost,
+html[data-theme="dark"] .topbar .icon-button,
+html[data-theme="dark"] .sync-status,
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .residence-row-card {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] th {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="dark"] .sync-status {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .btn-ghost,
+html[data-theme="dark"] .topbar .icon-button {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .icon-button {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .residence-top {
