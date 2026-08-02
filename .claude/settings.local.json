@@ -3,7 +3,8 @@
     "allow": [
       "Bash(netlify deploy *)",
       "PowerShell(cmd /c \"dir /a C:\\\\Users\\\\DELL\\\\.claude\")",
-      "PowerShell(Start-Process \"C:\\\\Users\\\\DELL\\\\Downloads\\\\SYNDICAT\\\\docs\\\\video-call-analysis.html\")"
+      "PowerShell(Start-Process \"C:\\\\Users\\\\DELL\\\\Downloads\\\\SYNDICAT\\\\docs\\\\video-call-analysis.html\")",
+      "Bash(git remote *)"
     ]
   }
 }
