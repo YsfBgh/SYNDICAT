@@ -218,7 +218,7 @@ export default function Layout() {
             </button>
             <button className="btn btn-secondary">
               <WalletCards size={17} />
-              Backend JEE
+              Backend JEE actif
             </button>
           </div>
         </header>
